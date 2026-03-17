@@ -1,0 +1,146 @@
+{% extends 'blog/base.html' %}
+
+{% block title %}My Blogs - BlogWebsite{% endblock %}
+
+{% block content %}
+<div class="container page-container">
+    <!-- Header -->
+    <div class="row blog-list-header align-items-center">
+        <div class="col-md-8">
+            <h1 class="page-title">
+                <i class="bi bi-file-text-fill"></i>My Blogs
+            </h1>
+            <p class="page-subtitle">Manage all your blog posts</p>
+        </div>
+        <div class="col-md-4 text-end">
+            <a href="{% url 'create_blog' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>Create New Blog
+            </a>
+        </div>
+    </div>
+
+    <!-- Blogs List -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card blog-list-card">
+                <div class="card-body blog-list-body">
+                    {% if blogs %}
+                        <div class="table-responsive">
+                            <table class="table blog-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Status</th>
+                                        <th>Category</th>
+                                        <th>Published</th>
+                                        <th class="text-center">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for blog in blogs %}
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <strong class="text-dark-purple">{{ blog.title }}</strong>
+                                                    {% if blog.excerpt %}
+                                                        <br>
+                                                        <small class="blog-excerpt">{{ blog.excerpt|truncatewords:15 }}</small>
+                                                    {% endif %}
+                                                    
+                                                    <!-- Rejection Reason Alert -->
+                                                    {% if blog.status == 'rejected' and blog.rejection_reason %}
+                                                        <div class="alert alert-warning mt-2 mb-0" style="padding: 0.5rem; font-size: 0.85rem;">
+                                                            <i class="bi bi-exclamation-triangle me-1"></i>
+                                                            <strong>Rejection Reason:</strong> {{ blog.rejection_reason|truncatewords:30 }}
+                                                        </div>
+                                                    {% endif %}
+                                                </div>
+                                            </td>
+                                            <td>
+                                                {% if blog.status == 'published' %}
+                                                    <span class="badge-status badge-published">
+                                                        <i class="bi bi-check-circle me-1"></i>Published
+                                                    </span>
+                                                {% elif blog.status == 'draft' %}
+                                                    <span class="badge-status badge-draft">
+                                                        <i class="bi bi-pencil me-1"></i>Draft
+                                                    </span>
+                                                {% elif blog.status == 'pending_review' %}
+                                                    <span class="badge-status" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white;">
+                                                        <i class="bi bi-hourglass-split me-1"></i>Pending Review
+                                                    </span>
+                                                {% elif blog.status == 'rejected' %}
+                                                    <span class="badge-status" style="background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%); color: white;">
+                                                        <i class="bi bi-x-circle me-1"></i>Rejected
+                                                    </span>
+                                                {% else %}
+                                                    <span class="badge-status badge-archived">
+                                                        <i class="bi bi-archive me-1"></i>Archived
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if blog.category %}
+                                                    <span class="category-badge">
+                                                        <i class="bi bi-folder me-1"></i>{{ blog.category.name }}
+                                                    </span>
+                                                {% else %}
+                                                    <span class="text-muted small">Uncategorized</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% if blog.published_at %}
+                                                    <small>{{ blog.published_at|date:"M d, Y" }}</small>
+                                                {% else %}
+                                                    <span class="text-muted small">Not published</span>
+                                                {% endif %}
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="btn-group" role="group">
+                                                    <!-- Edit button - available for draft and rejected -->
+                                                    {% if blog.status == 'draft' or blog.status == 'rejected' %}
+                                                        <a href="{% url 'edit_blog' blog.id %}" class="btn btn-sm btn-outline-primary" title="Edit">
+                                                            <i class="bi bi-pencil-square"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                    
+                                                    <!-- Submit for Review button - for draft and rejected -->
+                                                    {% if blog.status == 'draft' or blog.status == 'rejected' %}
+                                                        <a href="{% url 'submit_blog' blog.id %}" class="btn btn-sm btn-success" title="Submit for Review">
+                                                            <i class="bi bi-send"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                    
+                                                    <!-- Edit for published/pending - shows warning -->
+                                                    {% if blog.status == 'published' or blog.status == 'pending_review' %}
+                                                        <a href="{% url 'edit_blog' blog.id %}" class="btn btn-sm btn-outline-warning" title="Edit (will change to draft)">
+                                                            <i class="bi bi-pencil-square"></i>
+                                                        </a>
+                                                    {% endif %}
+                                                    
+                                                    <!-- Delete button - always available -->
+                                                    <a href="{% url 'delete_blog' blog.id %}" class="btn btn-sm btn-outline-danger" title="Delete">
+                                                        <i class="bi bi-trash"></i>
+                                                    </a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="empty-state">
+                            <i class="bi bi-inbox"></i>
+                            <p>No blogs yet. Start creating amazing content!</p>
+                            <a href="{% url 'create_blog' %}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-plus-circle me-2"></i>Create Your First Blog
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
